@@ -91,7 +91,11 @@ bool InteractDrawNurbs::computeCurve() {
    * - loop on indices of _draw (size = _drawNbPts) and update u
    * - _nurbs->pointCurve(u) should give the point P(u)
    */
-
+  double start = nurbs_->startInterval(D_U);
+  for (std::size_t i=0; i<drawNbPts_; i++) {
+      double u = start + (nurbs_->endInterval(D_U) - start) * i / (drawNbPts_ - 1);
+    draw_[i] = nurbs_->pointCurve(u);
+  }
 
   computeNurbsRequest_=false;
   return true;
@@ -376,7 +380,14 @@ vector<Vector2> InteractDrawNurbs::basisRepresentation(int k,int p,const std::ve
    * - nurbs->evalNkp(k,p,u,knot) is the value of the basis function Nkp(u) for the parameter u (done in previous question)
    * - compute the representation where the basis function is non-zero (i.e. in the interval [??,??] (you have to determine the interval))
    */
+  double uMin = knot[k];
+  double uMax = knot[k + p + 1];
+  for (int i = 0 ; i<nbPoint ; i++) {
+    double u = uMin + (uMax - uMin) * i / (nbPoint - 1);
+    double value = nurbs_->evalNkp(k, p, u, knot);
+    toDraw.push_back(Vector2(u, value));
 
+  }
   return toDraw;
 }
 

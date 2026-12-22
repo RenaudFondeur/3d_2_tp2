@@ -38,26 +38,36 @@ bool Nurbs::inInterval(EDirection direction, double u) {
 
 void Nurbs::knotUniform(EDirection direction,int nb) {
   knot_[direction].resize(nb);
-  /* TODO : set uniform knots
-   * _knot[direction][i] is the knot u_i for the given direction
-   *
-   *
-   */
-
+    for (int i = 0; i < nb; i++) {
+      double res = static_cast<double> (i) / (nb - 1);
+      knot_[direction][i] = res;
+    }
 }
 
 
 /** Eval the basis function Nkp(t) for the knot vector knot **/
 double Nurbs::evalNkp(int k,int p,double u,const std::vector<double> &knot) {
-  double result=0.0;
-  /* TODO : compute Nkp(u)
-   * - knot[i] : the knot i
-   * - p : degree
-   * - k : indice of the basis function.
-   */
+  if (p == 0) {
+        if (knot[k] <= u && u < knot[k+1]) {
+      return 1.0;
+    }
+    return 0.0;
+  }
 
+  double left = 0.0;
+  double right = 0.0;
 
-  return result;
+  double denom1 = knot[k + p] - knot[k];
+  if (denom1 != 0.0) {
+    left = (u - knot[k]) / denom1 * evalNkp(k, p - 1, u, knot);
+  }
+
+  double denom2 = knot[k + p + 1] - knot[k + 1];
+  if (denom2 != 0.0) {
+      right = (knot[p + k + 1] - u) / denom2 * evalNkp(k + 1, p - 1, u, knot);
+  }
+
+  return left + right;
 }
 
 
@@ -108,6 +118,10 @@ Vector3 Nurbs::pointCurve(double u) {
  * - nbControl(D_U) : number of control points
  * - evalNkp(k,p,u,_knot[D_U]) to eval basis function
  */
+  for (int k=0; k<nbControl(D_U); k++) {
+    result += evalNkp(k, degree(D_U), u, knot_[D_U]) * control(k);
+  }
+
 
   return Vector3(result.x(),result.y(),result.z());
 }
