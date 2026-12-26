@@ -161,13 +161,15 @@ bool Nurbs::checkNbKnot(EDirection direction) {
 void Nurbs::knotOpenUniform(EDirection direction) {
   knot_[direction].resize(nbControl(direction)+degree(direction)+1);
 
-
-  /* TODO : the first and the last knots have a degree+1 multiplicity
-   *
-   *
-   *
-   *
-   */
+  int size = nbControl(direction)+degree(direction)+1;
+  for (int i = 0; i<degree(direction) + 1; i++) {
+    knot_[direction][i] = 0.0;
+    knot_[direction][size - 1 - i] = 1.0;
+  }
+  int ninteriorPoint = nbControl(direction) - degree(direction) - 1;
+  for (int i=0; i<ninteriorPoint; i++){
+    knot_[direction][degree(direction) + 1 + i] = static_cast<double>(i + 1) / (ninteriorPoint + 1);
+  }
 
 }
 
