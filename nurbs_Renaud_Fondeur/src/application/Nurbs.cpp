@@ -175,14 +175,20 @@ void Nurbs::knotOpenUniform(EDirection direction) {
 
 
 void Nurbs::knotBezier(EDirection direction) {
+  int p = nbControl(direction) - 1;
+  degree_[direction] = p;
 
-  /* TODO : define a bezier curve : degree = nbControl-1,
-   *
-   *
-   *
-   */
 
+  int size = nbControl(direction) + p + 1;
+
+  knot_[direction].resize(size);
+
+  for (int i = 0; i <= p; ++i) {
+    knot_[direction][i] = 0.0;
+    knot_[direction][size - 1 - i] = 1.0;
+    }
 }
+
 
 void Nurbs::setCircle() {
   /* Have to set : _control, _degree[D_U], _knot[D_U], _nbControl[D_U]
